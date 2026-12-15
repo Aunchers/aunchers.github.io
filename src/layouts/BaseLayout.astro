@@ -1,7 +1,7 @@
 ---
 import '@/styles/global.css';
 import { execSync } from 'node:child_process';
-import { themes } from '@/lib/themes';
+import ThemeToggle from '@/components/ThemeToggle.astro';
 
 function getLastCommit() {
   try {
@@ -42,11 +42,15 @@ const current = section === 'post' ? 'blog' : section;
       // older visits saved bat, midnight or paper; carry them over
       (function () {
         var legacy = { bat: "dracula", midnight: "mocha", paper: "latte", meadow: "grass" };
-        var saved = localStorage.getItem("theme");
-        if (saved && legacy[saved]) {
-          saved = legacy[saved];
-          localStorage.setItem("theme", saved);
-        }
+        var saved;
+        try {
+          saved = localStorage.getItem("theme");
+          if (saved && legacy[saved]) {
+            saved = legacy[saved];
+            localStorage.setItem("theme", saved);
+          }
+        } catch (e) {}
+        // apply before the body paints, so the default theme never flashes
         if (saved) document.documentElement.setAttribute("data-theme", saved);
       })();
     </script>
@@ -54,18 +58,18 @@ const current = section === 'post' ? 'blog' : section;
       rel="icon"
       id="favicon"
       type="image/svg+xml"
-      href="/batlogo.svg"
+      href="/assets/brand/batlogo.svg"
     />
     <link
       rel="preload"
-      href="/fonts/atkinson-400-latin.woff2"
+      href="/assets/fonts/atkinson-400-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="/fonts/atkinson-700-latin.woff2"
+      href="/assets/fonts/atkinson-700-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -84,7 +88,7 @@ const current = section === 'post' ? 'blog' : section;
     <div class="page" data-section={section}>
       <header class="site-head">
         <a class="brand" href="/">
-          <img src="/logo.webp" alt="aunchers, home" width="48" height="48" />
+          <img src="/assets/brand/logo.webp" alt="aunchers, home" width="48" height="48" />
         </a>
         <nav class="nav" aria-label="main">
           <a href="/" aria-current={current === "home" ? "page" : undefined}>home</a>
@@ -95,53 +99,8 @@ const current = section === 'post' ? 'blog' : section;
           >projects</a>
           <span class="nav-locked" aria-disabled="true">resume</span>
           <!-- <a href="/resume" aria-current={section === "resume" ? "page" : undefined}>resume</a> -->
-          <button
-            id="theme-toggle"
-            class="theme-toggle"
-            type="button"
-            aria-label="change theme"
-            title="change theme"
-            aria-haspopup="menu"
-            aria-expanded="false"
-            aria-controls="theme-menu"
-          >
-            {
-              themes.map((t) => (
-                <svg
-                  class="theme-icon"
-                  data-icon={t.id}
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d={t.icon} />
-                </svg>
-              ))
-            }
-            <svg class="theme-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M7.41 8.58 12 13.17l4.59-4.59L18 10l-6 6-6-6z"></path>
-            </svg>
-          </button>
+          <ThemeToggle />
         </nav>
-        <div id="theme-menu" class="theme-menu" role="menu" aria-label="theme" hidden>
-          {
-            themes.map((t) => (
-              <button
-                type="button"
-                class="theme-dot"
-                role="menuitemradio"
-                aria-checked="false"
-                aria-label={`${t.id} theme`}
-                title={`${t.id} (${t.note})`}
-                data-theme-pick={t.id}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d={t.icon} />
-                </svg>
-              </button>
-            ))
-          }
-        </div>
       </header>
 
       <main id="main">
@@ -155,12 +114,9 @@ const current = section === 'post' ? 'blog' : section;
           lastCommit && (
             <span class="footer-commit">
               <a
-                id="footer-commit-link"
                 href={`${repo}/commit/${lastCommit.hash}`}
                 title={`last change ${lastCommit.date}`}
-              >
-                <span id="footer-commit-hash">{lastCommit.hash}</span>
-              </a>{" "}
+              >{lastCommit.hash}</a>{" "}
               (<a href={`${repo}/blob/main/LICENSE`}>MIT</a>)
             </span>
           )
@@ -168,141 +124,6 @@ const current = section === 'post' ? 'blog' : section;
       </footer>
     </div>
 
-    <script is:inline>
-      (function () {
-        var root = document.documentElement;
-        var btn = document.getElementById("theme-toggle");
-        var menu = document.getElementById("theme-menu");
-        var favicon = document.getElementById("favicon");
-        var icons = { dracula: "bat", mocha: "midnight", latte: "paper", grass: "bat" };
-
-        function current() {
-          return root.getAttribute("data-theme") || "dracula";
-        }
-
-        function sync() {
-          var theme = current();
-          if (favicon) favicon.href = "/" + (icons[theme] || "bat") + "logo.svg";
-          if (btn) btn.setAttribute("aria-label", "change theme (" + theme + ")");
-          if (!menu) return;
-          menu.querySelectorAll("[data-theme-pick]").forEach(function (dot) {
-            var on = dot.getAttribute("data-theme-pick") === theme;
-            dot.setAttribute("aria-checked", on ? "true" : "false");
-          });
-        }
-
-        function setOpen(open) {
-          if (!btn || !menu) return;
-          menu.hidden = !open;
-          btn.setAttribute("aria-expanded", open ? "true" : "false");
-          if (open) {
-            var on = menu.querySelector('[aria-checked="true"]');
-            if (on) on.focus();
-          }
-        }
-
-        sync();
-        if (!btn || !menu) return;
-
-        btn.addEventListener("click", function () {
-          setOpen(menu.hidden);
-        });
-
-        menu.addEventListener("click", function (e) {
-          var dot = e.target.closest("[data-theme-pick]");
-          if (!dot) return;
-          var theme = dot.getAttribute("data-theme-pick");
-          if (theme === "dracula") {
-            root.removeAttribute("data-theme");
-            localStorage.removeItem("theme");
-          } else {
-            root.setAttribute("data-theme", theme);
-            localStorage.setItem("theme", theme);
-          }
-          sync();
-          setOpen(false);
-          btn.focus();
-        });
-
-        // arrow keys move between the dots
-        menu.addEventListener("keydown", function (e) {
-          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-          var dots = Array.prototype.slice.call(menu.querySelectorAll("[data-theme-pick]"));
-          var at = dots.indexOf(document.activeElement);
-          var step = e.key === "ArrowRight" ? 1 : -1;
-          dots[(at + step + dots.length) % dots.length].focus();
-          e.preventDefault();
-        });
-
-        document.addEventListener("pointerdown", function (e) {
-          if (menu.hidden) return;
-          if (!e.target.closest("#theme-menu, #theme-toggle")) setOpen(false);
-        });
-
-        document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape" && !menu.hidden) {
-            setOpen(false);
-            btn.focus();
-          }
-        });
-      })();
-    </script>
-    <script is:inline>
-      // the footer should name the newest commit, even on a stale build
-      (function () {
-        var link = document.getElementById("footer-commit-link");
-        var hashEl = document.getElementById("footer-commit-hash");
-        if (!link || !hashEl || !window.fetch) return;
-
-        function show(sha, iso) {
-          hashEl.textContent = sha.slice(0, 7);
-          link.href =
-            "https://github.com/aunchers/aunchers.github.io/commit/" + sha;
-          link.title = "last change " + iso;
-        }
-
-        // if this page was built from the commit we already know is the
-        // newest, there is nothing to correct, so don't ask github at all
-        var key = "updated:repo";
-        var build = hashEl.textContent.trim();
-        try {
-          var cached = JSON.parse(localStorage.getItem(key) || "null");
-          if (cached) {
-            if (cached.sha.slice(0, 7) === build) {
-              show(cached.sha, cached.date);
-              return;
-            }
-            if (Date.now() - cached.at < 21600000) {
-              show(cached.sha, cached.date);
-              return;
-            }
-          }
-        } catch (e) {}
-
-        if (!navigator.onLine) return;
-
-        fetch(
-          "https://api.github.com/repos/Aunchers/aunchers.github.io/commits?per_page=1",
-          { headers: { Accept: "application/vnd.github+json" } },
-        )
-          .then(function (res) {
-            return res.ok ? res.json() : null;
-          })
-          .then(function (data) {
-            if (!data || !data[0] || !data[0].commit) return;
-            var sha = data[0].sha;
-            var iso = data[0].commit.committer.date.slice(0, 10);
-            show(sha, iso);
-            try {
-              localStorage.setItem(
-                key,
-                JSON.stringify({ sha: sha, date: iso, at: Date.now() }),
-              );
-            } catch (e) {}
-          })
-          .catch(function () {});
-      })();
-    </script>
     {
       // no service worker in dev, so hot reload never fights a stale cache
       import.meta.env.PROD && (

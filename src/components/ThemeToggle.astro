@@ -1,0 +1,132 @@
+---
+import { themes } from '@/lib/themes';
+---
+
+<button
+  id="theme-toggle"
+  class="theme-toggle"
+  type="button"
+  aria-label="change theme"
+  title="change theme"
+  aria-haspopup="menu"
+  aria-expanded="false"
+  aria-controls="theme-menu"
+>
+  {
+    themes.map((t) => (
+      <svg
+        class="theme-icon"
+        data-icon={t.id}
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d={t.icon} />
+      </svg>
+    ))
+  }
+  <svg class="theme-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M7.41 8.58 12 13.17l4.59-4.59L18 10l-6 6-6-6z"></path>
+  </svg>
+</button>
+
+<div id="theme-menu" class="theme-menu" role="menu" aria-label="theme" hidden>
+  {
+    themes.map((t) => (
+      <button
+        type="button"
+        class="theme-dot"
+        role="menuitemradio"
+        aria-checked="false"
+        aria-label={`${t.id} theme`}
+        title={`${t.id} (${t.note})`}
+        data-theme-pick={t.id}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={t.icon} />
+        </svg>
+      </button>
+    ))
+  }
+</div>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById("theme-toggle");
+    var menu = document.getElementById("theme-menu");
+    var favicon = document.getElementById("favicon");
+    var icons = { dracula: "bat", mocha: "midnight", latte: "paper", grass: "bat" };
+
+    function current() {
+      return root.getAttribute("data-theme") || "dracula";
+    }
+
+    function sync() {
+      var theme = current();
+      if (favicon) {
+        favicon.href = "/assets/brand/" + (icons[theme] || "bat") + "logo.svg";
+      }
+      if (btn) btn.setAttribute("aria-label", "change theme (" + theme + ")");
+      if (!menu) return;
+      menu.querySelectorAll("[data-theme-pick]").forEach(function (dot) {
+        var on = dot.getAttribute("data-theme-pick") === theme;
+        dot.setAttribute("aria-checked", on ? "true" : "false");
+      });
+    }
+
+    function setOpen(open) {
+      if (!btn || !menu) return;
+      menu.hidden = !open;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        var on = menu.querySelector('[aria-checked="true"]');
+        if (on) on.focus();
+      }
+    }
+
+    sync();
+    if (!btn || !menu) return;
+
+    btn.addEventListener("click", function () {
+      setOpen(menu.hidden);
+    });
+
+    menu.addEventListener("click", function (e) {
+      var dot = e.target.closest("[data-theme-pick]");
+      if (!dot) return;
+      var theme = dot.getAttribute("data-theme-pick");
+      try {
+        if (theme === "dracula") localStorage.removeItem("theme");
+        else localStorage.setItem("theme", theme);
+      } catch (err) {}
+      if (theme === "dracula") root.removeAttribute("data-theme");
+      else root.setAttribute("data-theme", theme);
+      sync();
+      setOpen(false);
+      btn.focus();
+    });
+
+    // arrow keys move between the dots
+    menu.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      var dots = Array.prototype.slice.call(menu.querySelectorAll("[data-theme-pick]"));
+      var at = dots.indexOf(document.activeElement);
+      var step = e.key === "ArrowRight" ? 1 : -1;
+      dots[(at + step + dots.length) % dots.length].focus();
+      e.preventDefault();
+    });
+
+    document.addEventListener("pointerdown", function (e) {
+      if (menu.hidden) return;
+      if (!e.target.closest("#theme-menu, #theme-toggle")) setOpen(false);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !menu.hidden) {
+        setOpen(false);
+        btn.focus();
+      }
+    });
+  })();
+</script>
