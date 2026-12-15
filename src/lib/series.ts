@@ -129,6 +129,12 @@ export function seriesChapters(posts: Post[], slug: string): SeriesChapter[] {
     });
 }
 
+// the part after this one, if there is one
+function nextPart(rows: { post: Post }[], at: number) {
+  const next = rows[at + 1]?.post;
+  return next ? { title: next.data.title, slug: next.data.slug } : null;
+}
+
 export function placeInSeries(all: Post[], post: Post) {
   const slug = post.data.series;
   if (!slug) return null;
@@ -154,6 +160,7 @@ export function placeInSeries(all: Post[], post: Post) {
         topicSlug: topic.slug,
         part: post.data.part ?? topic.rows[at].num,
         total: topic.rows.length,
+        next: nextPart(topic.rows, at),
       };
     }
 
@@ -172,6 +179,7 @@ export function placeInSeries(all: Post[], post: Post) {
       topicSlug: null,
       part: post.data.part ?? chapter.loose[at].num,
       total: chapter.loose.length,
+      next: nextPart(chapter.loose, at),
     };
   }
 

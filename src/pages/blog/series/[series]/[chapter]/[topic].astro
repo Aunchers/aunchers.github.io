@@ -34,10 +34,12 @@ if (!currentChapter || !current) throw new Error(`unknown topic ${topic}`);
   ogType="article"
   section="blog"
 >
-  <h1 class="page-title">{current.name}</h1>
-  <p class="page-desc">
-    part of the {currentChapter.name} chapter in my {info.name} series.
-  </p>
+  <header class="page-head">
+    <h1 class="page-title">{current.name}</h1>
+    <p class="page-desc">
+      part of the {currentChapter.name} chapter in my {info.name} series.
+    </p>
+  </header>
 
   <ul class="part-list">
     {

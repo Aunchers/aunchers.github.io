@@ -1,205 +1,177 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
+import ProjectIcon from '@/components/ProjectIcon.astro';
+import { getCollection, getEntry } from 'astro:content';
 import { projectStatusLabels } from '@/project-status';
+import { isLive, projectHref, sortProjects } from '@/lib/projects';
 
-const done = (await getCollection('projects'))
-  .sort((a, b) => a.data.name.localeCompare(b.data.name))
+const projects = sortProjects(await getCollection('projects')).filter(isLive);
+
+const equine = await getEntry('projects', 'equine-browser');
+const zuki = await getEntry('projects', 'zukijourney');
+
+const latest = (await getCollection('posts'))
+  .filter((p) => p.data.status !== 'draft')
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 3);
+
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+const rss =
+  'M19.199 24C19.199 13.467 10.533 4.8 0 4.8V0c13.165 0 24 10.835 24 24h-4.801zM3.291 17.415c1.814 0 3.293 1.479 3.293 3.295 0 1.813-1.485 3.29-3.301 3.29C1.47 24 0 22.526 0 20.71s1.475-3.294 3.291-3.295zM15.909 24h-4.665c0-6.169-5.075-11.245-11.244-11.245V8.09c8.727 0 15.909 7.184 15.909 15.91z';
+
+const contacts = [
+  {
+    label: 'GitHub',
+    href: 'https://github.com/aunchers',
+    brand: 'github',
+    d: 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12',
+    external: true,
+  },
+  {
+    label: 'Email',
+    href: 'mailto:1_aunchers@proton.me',
+    color: '#8b6bff',
+    d: 'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z',
+  },
+  {
+    label: 'PGP',
+    href: '/aunchers.asc',
+    color: '#0093dd',
+    d: 'M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z',
+  },
+  {
+    label: 'RSS',
+    href: '/rss.xml',
+    color: '#f26522',
+    d: rss,
+  },
+];
 ---
 
 <BaseLayout
   title="aunchers"
-  description="hi. i'm aunchers. i live in canada and i love computers."
+  description="hi. i'm aunchers. i live in canada and i like making things with friends."
   section="home"
 >
-  <header class="home-hero">
-    <a
-      class="hero-pfp"
-      href="https://github.com/aunchers"
-      target="_blank"
-      rel="noopener"
-      aria-label="aunchers on github"
-    >
-      <img src="/avatar.png" alt="aunchers" width="64" height="64" />
-    </a>
-
-    <div class="hero-text">
-      <h1 class="home-name">
-        hi. i'm <a href="/blog">aunchers</a>.
-      </h1>
-      <p class="home-bio">
-        I live in <img
-          class="flag"
-          src="/canada.svg"
-          alt="Canada"
-          width="20"
-          height="10"
-        /> and I love computers.
-      </p>
-    </div>
-  </header>
-
-  <div class="card-grid">
-    <a class="card" href="/blog">
-      <span class="card-title">blog</span>
-      <span class="card-desc"
-        >thoughts, tutorials, journalism, and other writings.</span
-      >
-    </a>
-    <div
-      class="card card-locked"
-      aria-disabled="true"
-      aria-label="resume, closed for now"
-    >
-      <span class="card-title">resume</span>
-      <span class="card-desc">for applying to stuff.</span>
-    </div>
-  </div>
-
-  <section class="block">
-    <h2 class="block-label">stuff i've done</h2>
-    <div class="block-body">
-      <ul class="done-list">
-        {
-          done.map((proj) => (
-            <li>
-              <a
-                class="done-link"
-                href={`/projects/${proj.data.name.toLowerCase()}`}
-              >
-                <span class="done-name">{proj.data.name}</span>
-                <span class="done-meta">
-                  {proj.data.dateRange ||
-                    projectStatusLabels[proj.data.status || "active"]}
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="block-more"><a href="/projects">more →</a></p>
-    </div>
-  </section>
-
-  <section class="block">
-    <h2 class="block-label">elsewhere</h2>
-    <div class="block-body">
-      <ul class="links-list">
-        <li class="social-item">
-          <span class="dead-name">matrix</span><abbr
-            class="social-help"
-            data-def="fully dead for now, nothing i can do about it"
-            tabindex="0">(?)</abbr
-          >
-          <span class="social-handle dead-handle"
-            >#home:matrix.aunchers.org</span
-          >
-        </li>
-        <li class="social-item">
-          <button
-            class="social-name"
-            type="button"
-            data-copy="aunchers">discord</button
-          ><abbr
-            class="social-help"
-            data-def="use almost every day. friends or important things only"
-            tabindex="0">(?)</abbr
-          >
-          <span class="social-handle">aunchers</span>
-        </li>
-        <li class="social-item">
-          <button
-            class="social-name"
-            type="button"
-            data-copy="aunchers">fluxer</button
-          ><abbr class="social-help" data-def="barely use" tabindex="0"
-            >(?)</abbr
-          >
-          <span class="social-handle">aunchers</span>
-        </li>
-        <li class="social-item">
+  <section class="hero">
+    <h1 class="page-title">hi. i'm aunchers.</h1>
+    <p>
+      I live in <img
+        class="flag"
+        src="/canada.svg"
+        alt="Canada"
+        width="26"
+        height="13"
+      /> and I like making things with friends.
+    </p>
+    <ul class="bio-list">
+      {
+        equine && (
+          <li>
+            working on{" "}
+            <a class="org" href={projectHref(equine)}>
+              {equine.data.icon && (
+                <img src={equine.data.icon} alt="" width="22" height="22" />
+              )}<span class="org-name">{equine.data.name}</span>
+            </a>, a FOSS alternative to a certain four-legged browser.
+          </li>
+        )
+      }
+      {
+        zuki && (
+          <li>
+            previously worked at{" "}
+            <a class="org" href={projectHref(zuki)}>
+              {zuki.data.icon && (
+                <img src={zuki.data.icon} alt="" width="22" height="22" />
+              )}<span class="org-name">{zuki.data.name}</span>
+            </a>, one of the largest free AI APIs.
+          </li>
+        )
+      }
+      <li>
+        currently studying Computer Science at the{" "}
+        <a class="org" href="https://www.uoguelph.ca" target="_blank" rel="noopener">
+          <span class="org-name">University of Guelph</span>
+        </a>.
+      </li>
+    </ul>
+    <div class="contacts">
+      {
+        contacts.map((c) => (
           <a
-            class="social-name"
-            href="https://github.com/aunchers"
-            target="_blank"
-            rel="noopener">github</a
-          ><abbr
-            class="social-help"
-            data-def="mainly for personal projects"
-            tabindex="0">(?)</abbr
+            class="contact"
+            href={c.href}
+            data-brand={c.brand}
+            style={c.color ? `--brand: ${c.color}` : undefined}
+            {...(c.external ? { target: '_blank', rel: 'noopener' } : {})}
           >
-          <span class="social-handle">aunchers</span>
-        </li>
-        <li class="social-item">
-          <a class="social-name" href="mailto:1_aunchers@proton.me">email</a
-          ><abbr class="social-help" data-def="don't check often." tabindex="0"
-            >(?)</abbr
-          >
-          <span class="social-handle">1_aunchers@proton.me</span>
-        </li>
-      </ul>
-
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={c.d} />
+            </svg>
+            {c.label}
+          </a>
+        ))
+      }
     </div>
   </section>
 
-  <section class="block">
-    <h2 class="block-label">badges</h2>
-    <div class="block-body">
-      <div class="badge-row">
-        <a href="https://aunchers.org">
-          <img
-            src="/badges/aunchers.png"
-            alt="aunchers"
-            width="88"
-            height="31"
-          />
-        </a>
-        <a href="https://astro.build">
-          <img
-            src="/badges/astro.png"
-            alt="built with astro"
-            width="88"
-            height="31"
-          />
-        </a>
-      </div>
+  <section class="stack">
+    <h2 class="section-head">projects</h2>
+    <div class="row-list">
+      {
+        projects.map((proj) => (
+          <a class="row" href={projectHref(proj)}>
+            <ProjectIcon name={proj.data.name} icon={proj.data.icon} />
+            <span class="row-text">
+              <span class="row-name">{proj.data.name}</span>
+              <span class="row-desc">{proj.data.description}</span>
+            </span>
+            <span class="status-chip" data-status={proj.data.status}>
+              {projectStatusLabels[proj.data.status]}
+            </span>
+          </a>
+        ))
+      }
     </div>
+    <a class="more-link" href="/projects">see all projects →</a>
   </section>
 
-  <span slot="footer-meta">
-    <a href="/aunchers.asc">pgp key</a>
-    <a
-      href="https://github.com/aunchers/aunchers.github.io/blob/main/LICENSE"
-      target="_blank"
-      rel="noopener">license</a
-    >
-    <a
-      href="https://github.com/aunchers/aunchers.github.io"
-      target="_blank"
-      rel="noopener">source</a
-    >
-  </span>
+  <section class="stack">
+    <div class="title-with-icon">
+      <h2 class="section-head">writing</h2>
+      <a class="icon-link" href="/rss.xml" aria-label="RSS feed" title="RSS feed">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={rss} /></svg>
+      </a>
+    </div>
+    <div class="date-list">
+      {
+        latest.map((post) => (
+          <a class="date-row" href={`/blog/${post.data.slug}`}>
+            <span>{post.data.title}</span>
+            <time datetime={iso(post.data.date)}>{iso(post.data.date)}</time>
+          </a>
+        ))
+      }
+    </div>
+    <a class="more-link" href="/blog">read the blog →</a>
+  </section>
+
+  <section class="stack">
+    <h2 class="section-head">badges</h2>
+    <div class="badge-row">
+      <a href="https://aunchers.org">
+        <img src="/badges/aunchers.png" alt="aunchers" width="88" height="31" />
+      </a>
+      <a href="https://astro.build">
+        <img
+          src="/badges/astro.png"
+          alt="built with astro"
+          width="88"
+          height="31"
+        />
+      </a>
+    </div>
+  </section>
 </BaseLayout>
-
-<script is:inline>
-  // discord and fluxer have no profile url, so copy the handle instead
-  document.querySelectorAll("[data-copy]").forEach(function (btn) {
-    var label = btn.textContent;
-    var timer;
-    btn.addEventListener("click", function () {
-      var value = btn.getAttribute("data-copy");
-      if (!value || !navigator.clipboard) return;
-      navigator.clipboard.writeText(value).then(
-        function () {
-          clearTimeout(timer);
-          btn.textContent = "Copied!";
-          timer = setTimeout(function () {
-            btn.textContent = label;
-          }, 1200);
-        },
-        function () {},
-      );
-    });
-  });
-</script>

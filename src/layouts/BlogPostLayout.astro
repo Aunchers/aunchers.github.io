@@ -25,6 +25,7 @@ interface Props {
     topicSlug: string | null;
     part: number;
     total: number;
+    next: { title: string; slug: string } | null;
   } | null;
 }
 
@@ -40,6 +41,18 @@ const updatedISO = lastCommit ? lastCommit.date : publishedISO;
 // repo path, used by the client-side "last updated" lookup
 const postPath = frontmatter.slug
   ? `src/content/posts/${frontmatter.slug}.mdx`
+  : null;
+
+// the series box links to the narrowest page this post sits on
+const seriesHref = series
+  ? series.topicSlug && series.chapterSlug
+    ? `/blog/series/${series.slug}/${series.chapterSlug}/${series.topicSlug}`
+    : series.chapterSlug
+      ? `/blog/series/${series.slug}/${series.chapterSlug}`
+      : `/blog/series/${series.slug}`
+  : null;
+const seriesLabel = series
+  ? [series.name, series.chapter, series.topic].filter(Boolean).join(": ")
   : null;
 ---
 
@@ -57,119 +70,76 @@ const postPath = frontmatter.slug
     )
   }
 
-  {
-    frontmatter.status === "wip" && (
-      <div class="wip-line">
-        <span>work in progress</span>
-      </div>
-    )
-  }
-
-  <header class="post-hero">
-    <h1 class="post-hero-title">{frontmatter.title}</h1>
-    <p class="post-subtitle">{frontmatter.description}</p>
-    <div class="meta-row">
-      <span>
-        <span class="meta-key">published</span>
-        <time datetime={publishedISO}>{publishedISO}</time>
-      </span>
-      {
-        lastCommit && (
-          <>
-            <span class="meta-sep">·</span>
-            <span>
-              <span class="meta-key">last updated</span>
-              {historyUrl ? (
-                <a
-                  href={historyUrl}
-                  target="_blank"
-                  rel="noopener"
-                  title="edit history"
-                >
-                  <time
-                    id="last-updated"
-                    datetime={updatedISO}
-                    data-post={postPath}
-                  >
-                    {updatedISO}
-                  </time>
-                </a>
-              ) : (
-                <time
-                  id="last-updated"
-                  datetime={updatedISO}
-                  data-post={postPath}
-                >
-                  {updatedISO}
-                </time>
-              )}
-            </span>
-          </>
-        )
-      }
-    </div>
-  </header>
-
-  {
-    frontmatter.cover && (
-      <figure class="cover-image">
-        <img
-          src={frontmatter.cover}
-          alt={frontmatter.coverAlt || frontmatter.title}
-        />
-        {frontmatter.coverAlt && (
-          <figcaption>{frontmatter.coverAlt}</figcaption>
-        )}
-      </figure>
-    )
-  }
-
   <div class="post-shell">
+    <header class="post-hero">
+      {frontmatter.status === "wip" && <span class="wip-line">work in progress</span>}
+      <h1 class="post-hero-title">{frontmatter.title}</h1>
+      <p class="post-subtitle">{frontmatter.description}</p>
+      <div class="meta-row">
+        <span>published <time datetime={publishedISO}>{publishedISO}</time></span>
+        {
+          lastCommit && (
+            <span>
+              updated{" "}
+              <time id="last-updated" datetime={updatedISO} data-post={postPath}>
+                {updatedISO}
+              </time>
+            </span>
+          )
+        }
+        {
+          historyUrl && (
+            <a href={historyUrl} target="_blank" rel="noopener" title="edit history">
+              history ↗
+            </a>
+          )
+        }
+      </div>
+    </header>
+
+    {
+      series && (
+        <p class="series-note">
+          part {series.part} of {series.total} in{" "}
+          <a class="series-name" href={seriesHref}>{seriesLabel}</a>.
+          {series.next && (
+            <>
+              {" "}next up:{" "}
+              <a href={`/blog/${series.next.slug}`}>{series.next.title} →</a>
+            </>
+          )}
+        </p>
+      )
+    }
+
+    {
+      frontmatter.cover && (
+        <figure class="cover-image">
+          <img
+            src={frontmatter.cover}
+            alt={frontmatter.coverAlt || frontmatter.title}
+          />
+          {frontmatter.coverAlt && (
+            <figcaption>{frontmatter.coverAlt}</figcaption>
+          )}
+        </figure>
+      )
+    }
+
     {headings && <Toc headings={headings} />}
 
     <article class="post-content">
-      {
-        series && (
-          <p class="series-note">
-            this is part {series.part} of {series.total}
-            {series.topic && series.topicSlug ? (
-              <>
-                {" in "}
-                <a
-                  href={`/blog/series/${series.slug}/${series.chapterSlug}/${series.topicSlug}`}
-                >
-                  {series.topic}
-                </a>
-                {series.chapter && series.chapterSlug ? (
-                  <>
-                    {", part of the "}
-                    <a
-                      href={`/blog/series/${series.slug}/${series.chapterSlug}`}
-                    >
-                      {series.chapter}
-                    </a>{" chapter"}
-                  </>
-                ) : null}
-              </>
-            ) : series.chapter && series.chapterSlug ? (
-              <>
-                {" of the "}
-                <a href={`/blog/series/${series.slug}/${series.chapterSlug}`}>
-                  {series.chapter}
-                </a>{" chapter"}
-              </>
-            ) : null}{" "}
-            in my{" "}
-            <a href={`/blog/series/${series.slug}`}>{series.name} series →</a>
-          </p>
-        )
-      }
       <slot />
     </article>
   </div>
 
   <nav class="post-nav">
     <a href="/blog">← all posts</a>
+    {
+      series?.next && (
+        <a href={`/blog/${series.next.slug}`}>next: {series.next.title} →</a>
+      )
+    }
   </nav>
 </BaseLayout>
 

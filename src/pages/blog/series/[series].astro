@@ -22,8 +22,10 @@ const total = chapters.reduce((n, chapter) => n + chapter.count, 0);
   ogType="article"
   section="blog"
 >
-  <h1 class="page-title">{info.name}</h1>
-  <p class="page-desc">{info.description}</p>
+  <header class="page-head">
+    <h1 class="page-title">{info.name}</h1>
+    <p class="page-desc">{info.description}</p>
+  </header>
 
   {
     total === 0 ? (

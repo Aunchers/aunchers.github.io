@@ -29,8 +29,10 @@ if (!current) throw new Error(`unknown chapter ${chapter} in ${series}`);
   ogType="article"
   section="blog"
 >
-  <h1 class="page-title">{current.name}</h1>
-  <p class="page-desc">part of my {info.name} series.</p>
+  <header class="page-head">
+    <h1 class="page-title">{current.name}</h1>
+    <p class="page-desc">part of my {info.name} series.</p>
+  </header>
 
   {
     current.topics.length > 0 && (

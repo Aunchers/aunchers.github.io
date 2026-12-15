@@ -1,0 +1,28 @@
+---
+// a project's round picture, or its first letter on a tile when it has none
+interface Props {
+  name: string;
+  icon?: string;
+  size?: number;
+}
+
+const { name, icon, size = 36 } = Astro.props;
+---
+
+{
+  icon ? (
+    <img
+      class="proj-icon"
+      src={icon}
+      alt=""
+      width={size}
+      height={size}
+      loading="lazy"
+      decoding="async"
+    />
+  ) : (
+    <span class="proj-icon" aria-hidden="true">
+      {name.charAt(0).toUpperCase()}
+    </span>
+  )
+}

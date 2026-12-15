@@ -1,9 +1,11 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectIcon from '@/components/ProjectIcon.astro';
 import { getCollection } from "astro:content";
 import { projectStatusLabels } from '@/project-status';
+import { projectHref, sortProjects } from '@/lib/projects';
 
-const projects = await getCollection("projects");
+const projects = sortProjects(await getCollection("projects"));
 ---
 
 <BaseLayout
@@ -11,54 +13,47 @@ const projects = await getCollection("projects");
   description="things I've built, broken, and occasionally fixed."
   section="projects"
 >
-  <h1 class="page-title">projects</h1>
-  <p class="page-desc">things I've built, broken, and occasionally fixed.</p>
+  <header class="page-head">
+    <h1 class="page-title">projects</h1>
+    <p class="page-desc">things I've built, broken, and occasionally fixed.</p>
+  </header>
 
-  <div class="proj-grid">
+  <ul class="proj-list">
     {
-      projects.map((proj) => (
-        <article class="proj-card">
-          <div class="proj-card-top">
-            <h2 class="proj-name">
-              <a href={`/projects/${proj.data.name.toLowerCase()}`}>
-                {proj.data.name}
-              </a>
-            </h2>
-            <span class="proj-dates">{proj.data.dateRange || ""}</span>
-          </div>
-          <p class="proj-desc">{proj.data.description}</p>
-          {proj.data.tech && proj.data.tech.length > 0 && (
-            <ul class="proj-taglist">
-              {proj.data.tech.map((t) => (
-                <li class="proj-tech-tag">{t}</li>
-              ))}
-            </ul>
-          )}
-          <div class="proj-foot">
-            <span class="status-chip" data-status={proj.data.status || "active"}>
-              {projectStatusLabels[proj.data.status || "active"]}
-            </span>
-            <span class="proj-foot-links">
-              {proj.data.repo && (
-                <a href={proj.data.repo} target="_blank" rel="noopener">
-                  source
-                </a>
-              )}
-              {proj.data.url && (
-                <a href={proj.data.url} target="_blank" rel="noopener">
-                  site
-                </a>
-              )}
-            </span>
-          </div>
-        </article>
-      ))
+      projects.map((proj) => {
+        const meta = [...(proj.data.tech ?? []), proj.data.dateRange].filter(
+          Boolean,
+        );
+        return (
+          <li>
+            <a
+              class="proj-row"
+              href={projectHref(proj)}
+              data-status={proj.data.status}
+            >
+              <ProjectIcon
+                name={proj.data.name}
+                icon={proj.data.icon}
+                size={48}
+              />
+              <span class="proj-row-text">
+                <span class="proj-row-top">
+                  <span class="proj-name">{proj.data.name}</span>
+                  <span class="status-chip" data-status={proj.data.status}>
+                    {projectStatusLabels[proj.data.status]}
+                  </span>
+                </span>
+                <span>{proj.data.description}</span>
+                {meta.length > 0 && (
+                  <span class="proj-meta">
+                    {meta.map((m) => <span>{m}</span>)}
+                  </span>
+                )}
+              </span>
+            </a>
+          </li>
+        );
+      })
     }
-  </div>
-
-  <span slot="footer-meta">
-    <a href="https://github.com/aunchers" target="_blank" rel="noopener"
-      >github</a
-    >
-  </span>
+  </ul>
 </BaseLayout>

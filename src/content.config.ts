@@ -32,6 +32,8 @@ const projects = defineCollection({
     url: z.string().optional(),
     repo: z.string().optional(),
     tech: z.array(z.string()).optional(),
+    // a small round picture, from public/
+    icon: z.string().optional(),
     screenshots: z.array(z.string()).optional(),
     featured: z.boolean().optional().default(false),
     blogPost: z.string().optional(),

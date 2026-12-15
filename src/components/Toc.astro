@@ -9,25 +9,18 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 {
   items.length > 1 && (
-    <div class="toc-rail">
-      <details class="toc" data-toc open>
-      <summary class="toc-title">contents</summary>
-      <div class="toc-sticky">
-        <span class="toc-rail-title">contents</span>
-        <nav aria-label="contents">
-          <ol class="toc-list">
-            {items.map((h) => (
-              <li class:list={['toc-item', `toc-depth-${h.depth}`]}>
-                <a href={`#${h.slug}`} data-toc-link={h.slug}>
-                  {h.text}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      </div>
-      </details>
-    </div>
+    <nav class="toc" data-toc aria-labelledby="toc-title">
+      <div class="toc-title" id="toc-title">contents</div>
+      <ol class="toc-list">
+        {items.map((h) => (
+          <li class:list={['toc-item', `toc-depth-${h.depth}`]}>
+            <a href={`#${h.slug}`} data-toc-link={h.slug}>
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   )
 }
 

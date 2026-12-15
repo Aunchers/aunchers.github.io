@@ -1,6 +1,7 @@
 ---
 import '@/styles/global.css';
 import { execSync } from 'node:child_process';
+import { themes } from '@/lib/themes';
 
 function getLastCommit() {
   try {
@@ -25,6 +26,10 @@ const { title, description, ogImage, ogType, section = 'home' } = Astro.props;
 
 const siteUrl = "https://aunchers.github.io";
 const defaultDesc = "thoughts, tutorials, logs, and other writings.";
+const repo = "https://github.com/aunchers/aunchers.github.io";
+
+// a post lives under the blog, so the nav marks blog for it
+const current = section === 'post' ? 'blog' : section;
 ---
 
 <html lang="en">
@@ -34,10 +39,16 @@ const defaultDesc = "thoughts, tutorials, logs, and other writings.";
     <title>{title}</title>
     <meta name="description" content={description || defaultDesc} />
     <script is:inline>
-      var savedTheme = localStorage.getItem("theme");
-      if (savedTheme) {
-        document.documentElement.setAttribute("data-theme", savedTheme);
-      }
+      // older visits saved bat, midnight or paper; carry them over
+      (function () {
+        var legacy = { bat: "dracula", midnight: "mocha", paper: "latte", meadow: "grass" };
+        var saved = localStorage.getItem("theme");
+        if (saved && legacy[saved]) {
+          saved = legacy[saved];
+          localStorage.setItem("theme", saved);
+        }
+        if (saved) document.documentElement.setAttribute("data-theme", saved);
+      })();
     </script>
     <link
       rel="icon"
@@ -47,14 +58,14 @@ const defaultDesc = "thoughts, tutorials, logs, and other writings.";
     />
     <link
       rel="preload"
-      href="/fonts/dm-sans.woff2"
+      href="/fonts/atkinson-400-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="/fonts/fira-code-latin.woff2"
+      href="/fonts/atkinson-700-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -70,14 +81,17 @@ const defaultDesc = "thoughts, tutorials, logs, and other writings.";
   <body>
     <a class="skip" href="#main">skip to content</a>
 
-    <header class="topbar">
-      <div class="topbar-inner">
-        <a class="brand" href="/">aunchers<span class="brand-dot">.</span></a>
+    <div class="page" data-section={section}>
+      <header class="site-head">
+        <a class="brand" href="/">
+          <img src="/logo.webp" alt="aunchers, home" width="48" height="48" />
+        </a>
         <nav class="nav" aria-label="main">
-          <a href="/blog" aria-current={section === "blog" ? "page" : undefined}>blog</a>
+          <a href="/" aria-current={current === "home" ? "page" : undefined}>home</a>
+          <a href="/blog" aria-current={current === "blog" ? "page" : undefined}>blog</a>
           <a
             href="/projects"
-            aria-current={section === "projects" ? "page" : undefined}
+            aria-current={current === "projects" ? "page" : undefined}
           >projects</a>
           <span class="nav-locked" aria-disabled="true">resume</span>
           <!-- <a href="/resume" aria-current={section === "resume" ? "page" : undefined}>resume</a> -->
@@ -85,164 +99,166 @@ const defaultDesc = "thoughts, tutorials, logs, and other writings.";
             id="theme-toggle"
             class="theme-toggle"
             type="button"
-            aria-label="switch theme"
-            title="switch theme"
+            aria-label="change theme"
+            title="change theme"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="theme-menu"
           >
-            <svg
-              class="theme-icon"
-              data-icon="bat"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path
-                d="M17 16c.74 -2.286 2.778 -3.762 5 -3c-.173 -2.595 .13 -5.314 -2 -7.5c-1.708 2.648 -3.358 2.557 -5 2.5v-4l-3 2l-3 -2v4c-1.642 .057 -3.292 .148 -5 -2.5c-2.13 2.186 -1.827 4.905 -2 7.5c2.222 -.762 4.26 .714 5 3c2.593 0 3.889 .952 5 4c1.111 -3.048 2.407 -4 5 -4z"
-              ></path>
-              <path d="M9 8a3 3 0 0 0 6 0"></path>
-            </svg>
-            <svg
-              class="theme-icon"
-              data-icon="midnight"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path
-                d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"
-              ></path>
-            </svg>
-            <svg
-              class="theme-icon"
-              data-icon="paper"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path>
-              <path
-                d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"
-              ></path>
+            {
+              themes.map((t) => (
+                <svg
+                  class="theme-icon"
+                  data-icon={t.id}
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d={t.icon} />
+                </svg>
+              ))
+            }
+            <svg class="theme-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7.41 8.58 12 13.17l4.59-4.59L18 10l-6 6-6-6z"></path>
             </svg>
           </button>
         </nav>
-      </div>
-    </header>
-
-    <main id="main">
-      <div class="wrap">
-        <slot />
-      </div>
-    </main>
-
-    <footer class="site-footer">
-      <div class="footer-inner">
-        <div class="footer-col">
-          <p>made with love by aunchers</p>
+        <div id="theme-menu" class="theme-menu" role="menu" aria-label="theme" hidden>
           {
-            lastCommit && (
-              <p class="footer-commit">
-                commit{" "}
-                <a
-                  id="footer-commit-link"
-                  href={`https://github.com/aunchers/aunchers.github.io/commit/${lastCommit.hash}`}
-                >
-                  <span id="footer-commit-hash">{lastCommit.hash}</span>
-                </a>{" "}
-                ·{" "}
-                <span id="footer-commit-date" title={lastCommit.date}>
-                  {lastCommit.date}
-                </span>
-              </p>
-            )
+            themes.map((t) => (
+              <button
+                type="button"
+                class="theme-dot"
+                role="menuitemradio"
+                aria-checked="false"
+                aria-label={`${t.id} theme`}
+                title={`${t.id} (${t.note})`}
+                data-theme-pick={t.id}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={t.icon} />
+                </svg>
+              </button>
+            ))
           }
         </div>
-        <p class="footer-meta">
-          <a href="/rss.xml">rss</a>
-          <slot name="footer-meta" />
-        </p>
-      </div>
-    </footer>
+      </header>
+
+      <main id="main">
+        <slot />
+      </main>
+
+      <footer class="site-footer">
+        <span>made with <span class="footer-heart" aria-label="love">♥</span> by aunchers</span>
+        <span class="footer-credit">grass photos: Wendy Aros-Routman (Unsplash), Pexels</span>
+        {
+          lastCommit && (
+            <span class="footer-commit">
+              <a
+                id="footer-commit-link"
+                href={`${repo}/commit/${lastCommit.hash}`}
+                title={`last change ${lastCommit.date}`}
+              >
+                <span id="footer-commit-hash">{lastCommit.hash}</span>
+              </a>{" "}
+              (<a href={`${repo}/blob/main/LICENSE`}>MIT</a>)
+            </span>
+          )
+        }
+      </footer>
+    </div>
 
     <script is:inline>
-      var THEME_ORDER = ["bat", "midnight", "paper"];
-      function currentTheme() {
-        return document.documentElement.getAttribute("data-theme") || "bat";
-      }
-      function updateThemeAssets() {
-        var theme = currentTheme();
+      (function () {
+        var root = document.documentElement;
+        var btn = document.getElementById("theme-toggle");
+        var menu = document.getElementById("theme-menu");
         var favicon = document.getElementById("favicon");
-        if (favicon) {
-          favicon.href = "/" + theme + "logo.svg";
+        var icons = { dracula: "bat", mocha: "midnight", latte: "paper", grass: "bat" };
+
+        function current() {
+          return root.getAttribute("data-theme") || "dracula";
         }
-      }
 
-      updateThemeAssets();
-      new MutationObserver(updateThemeAssets).observe(
-        document.documentElement,
-        { attributes: true },
-      );
+        function sync() {
+          var theme = current();
+          if (favicon) favicon.href = "/" + (icons[theme] || "bat") + "logo.svg";
+          if (btn) btn.setAttribute("aria-label", "change theme (" + theme + ")");
+          if (!menu) return;
+          menu.querySelectorAll("[data-theme-pick]").forEach(function (dot) {
+            var on = dot.getAttribute("data-theme-pick") === theme;
+            dot.setAttribute("aria-checked", on ? "true" : "false");
+          });
+        }
 
-      var themeBtn = document.getElementById("theme-toggle");
-      if (themeBtn) {
-        themeBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          var next =
-            THEME_ORDER[
-              (THEME_ORDER.indexOf(currentTheme()) + 1) % THEME_ORDER.length
-            ];
-          if (next === "bat") {
-            document.documentElement.removeAttribute("data-theme");
+        function setOpen(open) {
+          if (!btn || !menu) return;
+          menu.hidden = !open;
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open) {
+            var on = menu.querySelector('[aria-checked="true"]');
+            if (on) on.focus();
+          }
+        }
+
+        sync();
+        if (!btn || !menu) return;
+
+        btn.addEventListener("click", function () {
+          setOpen(menu.hidden);
+        });
+
+        menu.addEventListener("click", function (e) {
+          var dot = e.target.closest("[data-theme-pick]");
+          if (!dot) return;
+          var theme = dot.getAttribute("data-theme-pick");
+          if (theme === "dracula") {
+            root.removeAttribute("data-theme");
             localStorage.removeItem("theme");
           } else {
-            document.documentElement.setAttribute("data-theme", next);
-            localStorage.setItem("theme", next);
+            root.setAttribute("data-theme", theme);
+            localStorage.setItem("theme", theme);
           }
-          updateThemeAssets();
+          sync();
+          setOpen(false);
+          btn.focus();
         });
-      }
+
+        // arrow keys move between the dots
+        menu.addEventListener("keydown", function (e) {
+          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+          var dots = Array.prototype.slice.call(menu.querySelectorAll("[data-theme-pick]"));
+          var at = dots.indexOf(document.activeElement);
+          var step = e.key === "ArrowRight" ? 1 : -1;
+          dots[(at + step + dots.length) % dots.length].focus();
+          e.preventDefault();
+        });
+
+        document.addEventListener("pointerdown", function (e) {
+          if (menu.hidden) return;
+          if (!e.target.closest("#theme-menu, #theme-toggle")) setOpen(false);
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !menu.hidden) {
+            setOpen(false);
+            btn.focus();
+          }
+        });
+      })();
     </script>
     <script is:inline>
       // the footer should name the newest commit, even on a stale build
       (function () {
         var link = document.getElementById("footer-commit-link");
         var hashEl = document.getElementById("footer-commit-hash");
-        var dateEl = document.getElementById("footer-commit-date");
-        if (!link || !hashEl || !dateEl || !window.fetch) return;
-
-        // "3 days ago", with the exact date kept in the title
-        function ago(iso) {
-          var days = Math.floor(
-            (Date.now() - new Date(iso + "T00:00:00Z").getTime()) / 86400000,
-          );
-          if (days <= 0) return "today";
-          if (days === 1) return "yesterday";
-          if (days < 30) return days + " days ago";
-          var months = Math.floor(days / 30);
-          if (months < 12) {
-            return months + (months === 1 ? " month ago" : " months ago");
-          }
-          var years = Math.floor(days / 365);
-          return years + (years === 1 ? " year ago" : " years ago");
-        }
+        if (!link || !hashEl || !window.fetch) return;
 
         function show(sha, iso) {
           hashEl.textContent = sha.slice(0, 7);
           link.href =
             "https://github.com/aunchers/aunchers.github.io/commit/" + sha;
-          dateEl.textContent = ago(iso);
-          dateEl.title = iso;
+          link.title = "last change " + iso;
         }
 
         // if this page was built from the commit we already know is the
