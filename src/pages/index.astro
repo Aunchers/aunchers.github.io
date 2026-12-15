@@ -111,8 +111,10 @@ const contacts = [...links.slice(0, 2), ...handles, ...links.slice(2)];
             <a class="org" href={projectHref(equine)}>
               {equine.data.icon && (
                 <img src={equine.data.icon} alt="" width="22" height="22" />
-              )}<span class="org-name">{equine.data.name}</span>
-            </a>, a FOSS alternative to a certain four-legged browser.
+              )}
+              <span class="org-name">{equine.data.name}</span>
+            </a>
+            , a FOSS alternative to a certain four-legged browser.
           </li>
         )
       }
@@ -123,16 +125,27 @@ const contacts = [...links.slice(0, 2), ...handles, ...links.slice(2)];
             <a class="org" href={projectHref(zuki)}>
               {zuki.data.icon && (
                 <img src={zuki.data.icon} alt="" width="22" height="22" />
-              )}<span class="org-name">{zuki.data.name}</span>
-            </a>, one of the largest free AI APIs.
+              )}
+              <span class="org-name">{zuki.data.name}</span>
+            </a>
+            , one of the largest free AI APIs.
           </li>
         )
       }
       <li>
         currently studying Computer Science at the{" "}
-        <a class="org" href="https://www.uoguelph.ca" target="_blank" rel="noopener">
-          <img src="/assets/people/guelph.webp" alt="" width="22" height="22" /><span
-            class="org-name">University of Guelph</span>
+        <a
+          class="org"
+          href="https://www.uoguelph.ca"
+          target="_blank"
+          rel="noopener"
+        >
+          <img
+            src="/assets/people/guelph.webp"
+            alt=""
+            width="22"
+            height="22"
+          /><span class="org-name">University of Guelph</span>
         </a>.
       </li>
     </ul>
@@ -154,19 +167,20 @@ const contacts = [...links.slice(0, 2), ...handles, ...links.slice(2)];
               {c.label}
             </button>
           ) : (
-          <a
-            class="contact"
-            href={c.href}
-            data-brand={c.brand}
-            style={c.color ? `--brand: ${c.color}` : undefined}
-            {...(c.external ? { target: '_blank', rel: 'noopener' } : {})}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={c.d} />
-            </svg>
-            {c.label}
-          </a>
-        ))
+            <a
+              class="contact"
+              href={c.href}
+              data-brand={c.brand}
+              style={c.color ? `--brand: ${c.color}` : undefined}
+              {...(c.external ? { target: "_blank", rel: "noopener" } : {})}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={c.d} />
+              </svg>
+              {c.label}
+            </a>
+          ),
+        )
       }
     </div>
     <span class="copy-status" role="status"></span>
@@ -196,8 +210,13 @@ const contacts = [...links.slice(0, 2), ...handles, ...links.slice(2)];
   <section class="stack">
     <div class="title-with-icon">
       <h2 class="section-head">writing</h2>
-      <a class="icon-link" href="/rss.xml" aria-label="RSS feed" title="RSS feed">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={rss} /></svg>
+      <a
+        class="icon-link"
+        href="/rss.xml"
+        aria-label="RSS feed"
+        title="RSS feed"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={rss}></path></svg>
       </a>
     </div>
     <div class="date-list">
@@ -217,7 +236,12 @@ const contacts = [...links.slice(0, 2), ...handles, ...links.slice(2)];
     <h2 class="section-head">badges</h2>
     <div class="badge-row">
       <a href="https://aunchers.org">
-        <img src="/assets/badges/aunchers.png" alt="aunchers" width="88" height="31" />
+        <img
+          src="/assets/badges/aunchers.png"
+          alt="aunchers"
+          width="88"
+          height="31"
+        />
       </a>
       <a href="https://astro.build">
         <img
@@ -233,7 +257,10 @@ const contacts = [...links.slice(0, 2), ...handles, ...links.slice(2)];
         <nav class="webrings" aria-label="Webrings">
           {webrings.map((ring) => (
             <div class="webring">
-              <a href={ring.previous} aria-label={`Previous site in ${ring.name}`}>
+              <a
+                href={ring.previous}
+                aria-label={`Previous site in ${ring.name}`}
+              >
                 ← prev
               </a>
               <a href={ring.url}>{ring.name}</a>

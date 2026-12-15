@@ -1,9 +1,12 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProjectIcon from '@/components/ProjectIcon.astro';
+import Tags from '@/components/Tags.astro';
 import { getCollection } from "astro:content";
 import { projectStatusLabels } from '@/project-status';
 import { projectHref, sortProjects } from '@/lib/projects';
+
+const CAL = `<svg class="date-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>`;
 
 const projects = sortProjects(await getCollection("projects"));
 ---
@@ -21,9 +24,6 @@ const projects = sortProjects(await getCollection("projects"));
   <ul class="proj-list">
     {
       projects.map((proj) => {
-        const meta = [...(proj.data.tech ?? []), proj.data.dateRange].filter(
-          Boolean,
-        );
         return (
           <li>
             <a
@@ -44,9 +44,15 @@ const projects = sortProjects(await getCollection("projects"));
                   </span>
                 </span>
                 <span>{proj.data.description}</span>
-                {meta.length > 0 && (
+                {(proj.data.tech?.length || proj.data.dateRange) && (
                   <span class="proj-meta">
-                    {meta.map((m) => <span>{m}</span>)}
+                    <Tags tags={proj.data.tech} label="built with" />
+                    {proj.data.dateRange && (
+                      <span class="date-range">
+                        <Fragment set:html={CAL} />
+                        {proj.data.dateRange}
+                      </span>
+                    )}
                   </span>
                 )}
               </span>

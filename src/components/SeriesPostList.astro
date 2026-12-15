@@ -5,19 +5,26 @@ interface Props {
   rows: SeriesTopic['rows'];
 }
 const { rows } = Astro.props;
+
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 {
   rows.length > 0 && (
-    <ul class="part-list">
-      {rows.map(({ post }) => (
+    <ol class="part-list">
+      {rows.map(({ post, num }) => (
         <li class="part-item">
           <a class="part-link" href={`/blog/${post.data.slug}`}>
-            <span class="part-title">{post.data.title}</span>
+            <span class="part-num" aria-hidden="true">{pad(num)}</span>
+            <span class="part-body">
+              <span class="part-title">{post.data.title}</span>
+              {post.data.description && (
+                <span class="part-preview">{post.data.description}</span>
+              )}
+            </span>
           </a>
-          <p class="part-preview">{post.data.description}</p>
         </li>
       ))}
-    </ul>
+    </ol>
   )
 }

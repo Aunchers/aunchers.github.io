@@ -30,7 +30,7 @@ interface SeriesMeta {
 export const seriesInfo: Record<string, SeriesMeta> = {
   "discrete-math": {
     name: "discrete math",
-    description: "My CIS1910 notes",
+    description: "my notes from CIS1910 (discrete structures), written up as posts.",
     chapters: {
       logic: { name: "logic" },
     },

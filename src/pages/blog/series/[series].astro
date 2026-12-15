@@ -44,6 +44,12 @@ const total = chapters.reduce((n, chapter) => n + chapter.count, 0);
                   <span class="series-title">{chapter.name}</span>
                   <span class="series-count">· {chapter.count}</span>
                 </a>
+                <SeriesPostList
+                  rows={[
+                    ...chapter.topics.flatMap((topic) => topic.rows),
+                    ...chapter.loose,
+                  ]}
+                />
               </li>
             ))}
           </ul>

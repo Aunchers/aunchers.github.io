@@ -1,18 +1,31 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import SeriesPostList from '@/components/SeriesPostList.astro';
 import { getCollection } from 'astro:content';
 import { seriesInfo, seriesPosts } from '@/lib/series';
 
 const posts = await getCollection('posts');
 const groups = Object.entries(seriesInfo)
-  .map(([slug, info]) => ({ slug, info, parts: seriesPosts(posts, slug) }))
+  .map(([slug, info]) => {
+    const parts = seriesPosts(posts, slug);
+    return {
+      slug,
+      info,
+      parts,
+      rows: parts.map((post, i) => ({ post, num: post.data.part ?? i + 1 })),
+    };
+  })
   .filter((g) => g.parts.length > 0);
 ---
 
-<BaseLayout title="series - aunchers" description="" section="blog">
+<BaseLayout
+  title="series - aunchers"
+  description="posts that come in parts, read in order."
+  section="blog"
+>
   <header class="page-head">
     <h1 class="page-title">series</h1>
-    <p class="page-desc">things in multiple parts.</p>
+    <p class="page-desc">posts that come in parts, meant to be read in order.</p>
   </header>
 
   {
@@ -27,6 +40,7 @@ const groups = Object.entries(seriesInfo)
               <span class="series-count">· {g.parts.length}</span>
             </a>
             <p class="series-preview">{g.info.description}</p>
+            <SeriesPostList rows={g.rows} />
           </li>
         ))}
       </ul>

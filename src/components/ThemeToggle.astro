@@ -70,11 +70,23 @@ import { themes } from '@/lib/themes';
       });
     }
 
+    // fetch the grass photos as soon as the menu opens, so picking grass
+    // doesn't flash a flat green page while they download
+    var grassLoaded = false;
+    function preloadGrass() {
+      if (grassLoaded) return;
+      grassLoaded = true;
+      ["grass-top", "grass"].forEach(function (name) {
+        new Image().src = "/assets/backgrounds/" + name + ".webp";
+      });
+    }
+
     function setOpen(open) {
       if (!btn || !menu) return;
       menu.hidden = !open;
       btn.setAttribute("aria-expanded", open ? "true" : "false");
       if (open) {
+        preloadGrass();
         var on = menu.querySelector('[aria-checked="true"]');
         if (on) on.focus();
       }

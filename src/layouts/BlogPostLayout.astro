@@ -49,6 +49,7 @@ const seriesHref = series
 const seriesLabel = series
   ? [series.name, series.chapter, series.topic].filter(Boolean).join(": ")
   : null;
+import Tags from '@/components/Tags.astro';
 ---
 
 <BaseLayout
@@ -70,6 +71,7 @@ const seriesLabel = series
       {frontmatter.status === "wip" && <span class="wip-line">work in progress</span>}
       <h1 class="post-hero-title">{frontmatter.title}</h1>
       <p class="post-subtitle">{frontmatter.description}</p>
+      <Tags tags={frontmatter.categories} link class="post-tags" />
       <div class="meta-row">
         <span>published <time datetime={publishedISO}>{publishedISO}</time></span>
         {

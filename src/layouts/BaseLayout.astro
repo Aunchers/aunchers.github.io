@@ -20,7 +20,7 @@ interface Props {
   description?: string;
   ogImage?: string;
   ogType?: string;
-  section?: 'home' | 'blog' | 'projects' | 'post' | 'resume' | '404';
+  section?: 'home' | 'blog' | 'projects' | 'post' | '404';
 }
 const { title, description, ogImage, ogType, section = 'home' } = Astro.props;
 
@@ -76,7 +76,11 @@ const current = section === 'post' ? 'blog' : section;
     <meta property="og:url" content={Astro.url} />
     <meta property="og:description" content={description || defaultDesc} />
     <meta property="og:site_name" content="aunchers" />
-    {ogImage && <meta property="og:image" content={new URL(ogImage, siteUrl)} />}
+    <meta
+      property="og:image"
+      content={new URL(ogImage || "/assets/brand/logo.webp", siteUrl)}
+    />
+    <meta name="twitter:card" content="summary" />
   </head>
   <body>
     <a class="skip" href="#main">skip to content</a>
@@ -93,8 +97,6 @@ const current = section === 'post' ? 'blog' : section;
             href="/projects"
             aria-current={current === "projects" ? "page" : undefined}
           >projects</a>
-          <span class="nav-locked" aria-disabled="true">resume</span>
-          <!-- <a href="/resume" aria-current={section === "resume" ? "page" : undefined}>resume</a> -->
           <ThemeToggle />
         </nav>
       </header>

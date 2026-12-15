@@ -1,0 +1,35 @@
+---
+import { tagHref } from '@/lib/tags';
+
+interface Props {
+  tags?: string[];
+  // link each tag to its blog tag page; leave off inside another link
+  link?: boolean;
+  label?: string;
+  class?: string;
+}
+
+const { tags = [], link = false, label = 'tags', class: className } = Astro.props;
+---
+
+{
+  tags.length > 0 && (
+    <ul class:list={['tag-list', className]} aria-label={label}>
+      {tags.map((tag) => (
+        <li>
+          {link ? (
+            <a class="tag" href={tagHref(tag)}>
+              <span class="tag-hash" aria-hidden="true">#</span>
+              {tag}
+            </a>
+          ) : (
+            <span class="tag">
+              <span class="tag-hash" aria-hidden="true">#</span>
+              {tag}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}

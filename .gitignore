@@ -26,10 +26,6 @@ pnpm-debug.log*
 # drafts
 src/content/posts/drafts/
 
-# resume
-src/pages/resume.astro
-public/resume.pdf
-
 # screenshots
 shots/
 

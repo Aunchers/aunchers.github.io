@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import Tags from '@/components/Tags.astro';
 import { getCollection } from 'astro:content';
 
 const allPosts = await getCollection('posts');
@@ -69,6 +70,7 @@ const rss =
                           {post.data.description}
                         </span>
                       )}
+                      <Tags tags={post.data.categories} />
                     </span>
                     <time
                       class="post-date"

@@ -1,0 +1,59 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Tags from '@/components/Tags.astro';
+import { getCollection } from 'astro:content';
+import { postTags, tagSlug } from '@/lib/tags';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('posts'))
+    .filter((p) => p.data.status !== 'draft')
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+  return postTags(posts).map(({ tag, slug }) => ({
+    params: { tag: slug },
+    props: {
+      tag,
+      posts: posts.filter((p) => p.data.categories.some((c) => tagSlug(c) === slug)),
+    },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+const date = (d: Date) =>
+  d.toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' }).toLowerCase();
+---
+
+<BaseLayout
+  title={`#${tag} - blog - aunchers`}
+  description={`posts tagged ${tag}.`}
+  section="blog"
+>
+  <header class="page-head">
+    <h1 class="page-title"><span class="tag-hash">#</span>{tag}</h1>
+    <p class="page-desc">
+      {posts.length} {posts.length === 1 ? 'post' : 'posts'} tagged {tag}.{' '}
+      <a href="/blog">all posts</a>
+    </p>
+  </header>
+
+  <ul class="post-list">
+    {
+      posts.map((post) => (
+        <li>
+          <a class="post-link" href={`/blog/${post.data.slug}`}>
+            <span>
+              <span class="post-title">{post.data.title}</span>
+              {post.data.description && (
+                <span class="post-preview">{post.data.description}</span>
+              )}
+              <Tags tags={post.data.categories} />
+            </span>
+            <time class="post-date" datetime={post.data.date.toISOString()}>
+              {date(post.data.date)}
+            </time>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
