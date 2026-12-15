@@ -55,8 +55,6 @@ import { themes } from '@/lib/themes';
     var root = document.documentElement;
     var btn = document.getElementById("theme-toggle");
     var menu = document.getElementById("theme-menu");
-    var favicon = document.getElementById("favicon");
-    var icons = { dracula: "bat", mocha: "midnight", latte: "paper", grass: "bat" };
 
     function current() {
       return root.getAttribute("data-theme") || "dracula";
@@ -64,9 +62,6 @@ import { themes } from '@/lib/themes';
 
     function sync() {
       var theme = current();
-      if (favicon) {
-        favicon.href = "/assets/brand/" + (icons[theme] || "bat") + "logo.svg";
-      }
       if (btn) btn.setAttribute("aria-label", "change theme (" + theme + ")");
       if (!menu) return;
       menu.querySelectorAll("[data-theme-pick]").forEach(function (dot) {
