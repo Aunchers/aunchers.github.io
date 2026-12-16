@@ -69,12 +69,7 @@ function numbered(posts: Post[]) {
   return posts.map((post, i) => ({ post, num: post.data.part ?? i + 1 }));
 }
 
-/**
- * three levels: a series holds chapters, a chapter holds topics (an article
- * arc like "proofs"), and a topic holds the numbered parts. each level is
- * optional — a chapter can hold plain articles, and a series can hold
- * articles with no chapter at all.
- */
+// series > chapters > topics > parts, every level optional
 export function seriesChapters(posts: Post[], slug: string): SeriesChapter[] {
   const declared = Object.keys(seriesInfo[slug]?.chapters ?? {});
   const chapters = new Map<string, Post[]>();

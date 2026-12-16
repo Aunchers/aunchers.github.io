@@ -16,7 +16,7 @@ export function projectHref(project: Project) {
   return `/projects/${projectSlug(project.data.name)}`;
 }
 
-// live things first, then paused, then finished, then dead
+// active first, dead last
 const rank: Record<ProjectStatus, number> = {
   active: 0,
   ongoing: 0,

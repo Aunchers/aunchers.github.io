@@ -36,7 +36,7 @@ const historyUrl = frontmatter.slug
   : null;
 
 const updatedISO = lastCommit ? lastCommit.date : publishedISO;
-// the series box links to the narrowest page this post sits on
+// most specific series page for this post
 const seriesHref = series
   ? series.topicSlug && series.chapterSlug
     ? `/blog/series/${series.slug}/${series.chapterSlug}/${series.topicSlug}`
@@ -48,7 +48,7 @@ const seriesLabel = series
   ? [series.name, series.chapter, series.topic].filter(Boolean).join(": ")
   : null;
 import Tags from '@/components/Tags.astro';
-import { prettyFingerprint, signedCommit } from '@/lib/signatures';
+import { PGP_FINGERPRINT, REPO_URL, prettyFingerprint, signedCommit } from '@/lib/signatures';
 ---
 
 <BaseLayout
@@ -88,24 +88,33 @@ import { prettyFingerprint, signedCommit } from '@/lib/signatures';
             </a>
           )
         }
-        {
-          signedCommit && (
-            <a
-              class="post-sig"
-              href={`https://github.com/Aunchers/aunchers.github.io/commit/${signedCommit}`}
-              target="_blank"
-              rel="noopener"
-              title={`signed with my pgp key (${prettyFingerprint}). click to verify on github.`}
-              aria-label="signed with my pgp key, verify on github"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z" />
-              </svg>
-            </a>
-          )
-        }
       </div>
 
+      {
+        signedCommit && (
+          <details class="post-sig" data-commit={signedCommit} data-fpr={PGP_FINGERPRINT}>
+            <summary>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  class="lock-closed"
+                  d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z"
+                />
+                <path
+                  class="lock-open"
+                  d="M9 10h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1V7a5 5 0 0 1 9.6-2l-1.85.77A3 3 0 0 0 9 7v3z"
+                />
+              </svg>
+              <span class="post-sig-fpr">{prettyFingerprint}</span>
+            </summary>
+            <p class="post-sig-line">
+              <span class="post-sig-status" aria-live="polite"></span>
+              <a href={`${REPO_URL}/commit/${signedCommit}`} target="_blank" rel="noopener">
+                commit ↗
+              </a>
+            </p>
+          </details>
+        )
+      }
     </header>
 
     {
@@ -154,3 +163,69 @@ import { prettyFingerprint, signedCommit } from '@/lib/signatures';
   </nav>
 </BaseLayout>
 
+<script>
+  // ask github if the commit is verified, and signed by my key
+  const API = 'https://api.github.com/repos/Aunchers/aunchers.github.io/commits/';
+
+  // the key id is in the signature bytes
+  function signedByKey(armored: string, fpr: string) {
+    const body = armored
+      .replace(/-----[^-]+-----/g, '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line && !line.includes(':') && !line.startsWith('='))
+      .join('');
+    try {
+      const hex = Array.from(atob(body), (c) =>
+        c.charCodeAt(0).toString(16).padStart(2, '0'),
+      ).join('');
+      return hex.toUpperCase().includes(fpr.slice(-16));
+    } catch {
+      return false;
+    }
+  }
+
+  async function check(box: HTMLDetailsElement) {
+    const status = box.querySelector<HTMLElement>('.post-sig-status');
+    if (!status) return;
+    const show = (state: string, text: string) => {
+      status.dataset.state = state;
+      status.textContent = text;
+      box.dataset.state = state;
+    };
+    show('busy', 'asking github…');
+
+    let verification: { verified: boolean; reason: string; signature: string | null };
+    try {
+      const res = await fetch(API + box.dataset.commit, {
+        headers: { Accept: 'application/vnd.github+json' },
+      });
+      if (res.status === 422 || res.status === 404) {
+        show('muted', "github doesn't have this commit yet");
+        return;
+      }
+      if (!res.ok) throw new Error(String(res.status));
+      verification = (await res.json()).commit.verification;
+    } catch {
+      show('muted', "couldn't reach github");
+      return;
+    }
+
+    if (!verification.verified) {
+      show('bad', `✗ github says: ${verification.reason.replace(/_/g, ' ')}`);
+    } else if (!verification.signature || !signedByKey(verification.signature, box.dataset.fpr!)) {
+      show('bad', '✗ verified, but signed by a different key');
+    } else {
+      show('ok', '✓ verified by github');
+    }
+  }
+
+  for (const box of document.querySelectorAll<HTMLDetailsElement>('details.post-sig')) {
+    box.addEventListener('toggle', () => {
+      if (box.open && !box.dataset.checked) {
+        box.dataset.checked = '1';
+        check(box);
+      }
+    });
+  }
+</script>

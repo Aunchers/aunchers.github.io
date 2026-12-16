@@ -70,8 +70,7 @@ import { themes } from '@/lib/themes';
       });
     }
 
-    // fetch the grass photos as soon as the menu opens, so picking grass
-    // doesn't flash a flat green page while they download
+    // preload grass so it doesn't flash green
     var grassLoaded = false;
     function preloadGrass() {
       if (grassLoaded) return;

@@ -1,4 +1,4 @@
-// the colours live in global.css; this is just what the picker shows
+// colours are in global.css
 export const themes = [
   {
     id: "dracula",

@@ -5,7 +5,7 @@ import { getCollection, getEntry } from 'astro:content';
 import { projectStatusLabels } from '@/project-status';
 import { isLive, projectHref, sortProjects } from '@/lib/projects';
 
-// Add a ring once its membership links are available.
+// add webrings here
 const webrings: { name: string; url: string; previous: string; next: string }[] = [];
 
 const projects = sortProjects(await getCollection('projects')).filter(isLive);
@@ -33,7 +33,7 @@ interface Contact {
   external?: boolean;
 }
 
-// discord and fluxer have no profile url, so these copy the handle
+// no profile urls, so these copy the handle
 const handles: Contact[] = [
   {
     label: 'Discord',

@@ -6,7 +6,7 @@ export const tagSlug = (tag: string) =>
 
 export const tagHref = (tag: string) => `/blog/tags/${tagSlug(tag)}`;
 
-// every tag used by a listed post, most used first, then a-z
+// all tags, most used first
 export function postTags(posts: CollectionEntry<'posts'>[]) {
   const counts = new Map<string, number>();
   for (const post of posts) {

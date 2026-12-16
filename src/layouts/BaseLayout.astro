@@ -28,7 +28,7 @@ const siteUrl = "https://aunchers.github.io";
 const defaultDesc = "thoughts, tutorials, logs, and other writings.";
 const repo = "https://github.com/aunchers/aunchers.github.io";
 
-// a post lives under the blog, so the nav marks blog for it
+// posts highlight blog in the nav
 const current = section === 'post' ? 'blog' : section;
 ---
 
@@ -39,7 +39,7 @@ const current = section === 'post' ? 'blog' : section;
     <title>{title}</title>
     <meta name="description" content={description || defaultDesc} />
     <script is:inline>
-      // older visits saved bat, midnight or paper; carry them over
+      // old theme names
       (function () {
         var legacy = { bat: "dracula", midnight: "mocha", paper: "latte", meadow: "grass" };
         var saved;
@@ -50,7 +50,7 @@ const current = section === 'post' ? 'blog' : section;
             localStorage.setItem("theme", saved);
           }
         } catch (e) {}
-        // apply before the body paints, so the default theme never flashes
+        // set before paint so it doesn't flash
         if (saved) document.documentElement.setAttribute("data-theme", saved);
       })();
     </script>
@@ -123,7 +123,7 @@ const current = section === 'post' ? 'blog' : section;
     </div>
 
     {
-      // no service worker in dev, so hot reload never fights a stale cache
+      // no service worker in dev
       import.meta.env.PROD && (
         <script is:inline>
           if ("serviceWorker" in navigator) {

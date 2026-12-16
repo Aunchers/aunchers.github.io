@@ -8,7 +8,7 @@ const listedPosts = allPosts
   .filter((p) => p.data.status !== 'draft')
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-// "november 2026" -> its posts, newest month first
+// group by month, newest first
 const month = (d: Date) =>
   d.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).toLowerCase();
 const day = (d: Date) =>

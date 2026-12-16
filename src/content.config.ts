@@ -19,7 +19,7 @@ const posts = defineCollection({
     chapter: z.string().optional(),
     topic: z.string().optional(),
     part: z.number().optional(),
-    // shown as tags; each one gets a page at /blog/tags/<tag>
+    // shown as tags
     categories: z.array(z.string()).optional().default([]),
   }),
 });

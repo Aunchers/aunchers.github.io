@@ -245,10 +245,6 @@ a:hover {
   text-underline-offset: 3px;
 }
 
-a.unstyled {
-  color: inherit;
-}
-
 h1, h2, h3, h4, h5, h6 {
   margin: 0;
   font-weight: 700;
@@ -315,8 +311,7 @@ del, s {
 
 /* ---------- grass: the "go outside" theme is a photo ---------- */
 
-/* the photo sits on its own fixed layers instead of background-attachment:
-   fixed, which repaints the whole page on every scroll frame and flickers */
+/* fixed layers instead of background-attachment: fixed, which flickers on scroll */
 [data-theme="grass"] body {
   position: relative;
   isolation: isolate;
@@ -329,7 +324,7 @@ del, s {
   pointer-events: none;
 }
 
-/* the field, pinned behind everything */
+/* the grass, pinned behind everything */
 [data-theme="grass"] body::before {
   position: fixed;
   inset: 0;
@@ -340,7 +335,7 @@ del, s {
   transform: translateZ(0);
 }
 
-/* the sky strip at the top, which scrolls away with the page */
+/* the sky, scrolls away with the page */
 [data-theme="grass"] body::after {
   position: absolute;
   top: 0;
@@ -523,7 +518,7 @@ main {
   }
 }
 
-/* each dot wears its own theme, whichever one is active */
+/* each dot shows its own theme */
 .theme-dot {
   display: flex;
   align-items: center;
@@ -652,7 +647,7 @@ span.proj-icon {
   border-radius: 8px;
 }
 
-/* someone's name with their picture and a wavy underline */
+/* a name with a picture and a wavy underline */
 .mention {
   white-space: nowrap;
   color: var(--fg);
@@ -800,7 +795,7 @@ a.mention:hover {
   --brand: #181717;
 }
 
-/* a compact row list: icon, name and blurb, pill on the right */
+/* icon, name and blurb, pill on the right */
 .row-list {
   display: flex;
   flex-direction: column;
@@ -865,7 +860,7 @@ a.mention:hover {
   text-decoration: none;
 }
 
-/* latest writing: title on the left, date on the right */
+/* title left, date right */
 .date-list {
   display: flex;
   flex-direction: column;
@@ -923,15 +918,6 @@ a.mention:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
-}
-
-/* inline link row (404, offline) */
-.link-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.1rem;
-  margin: 0;
-  font-size: 15px;
 }
 
 /* ---------- blog list ---------- */
@@ -1242,7 +1228,6 @@ a.mention:hover {
   font-size: 15px;
 }
 
-
 .proj-hero-links {
   display: flex;
   flex-wrap: wrap;
@@ -1488,7 +1473,7 @@ figcaption {
   margin: 0.35em 0;
 }
 
-/* tables sit in a rounded frame that scrolls sideways on narrow screens */
+/* rounded frame, scrolls sideways on small screens */
 .post-content table,
 .proj-body table {
   display: block;
@@ -1538,13 +1523,13 @@ figcaption {
   background: color-mix(in srgb, var(--surface) 55%, transparent);
 }
 
-/* math and short codes shouldn't break across lines */
+/* keep math on one line */
 .post-content td .katex,
 .proj-body td .katex {
   white-space: nowrap;
 }
 
-/* truth tables: centred mono grid, answer column set off */
+/* truth tables */
 .post-content .truth-table th,
 .post-content .truth-table td,
 .proj-body .truth-table th,
@@ -1849,7 +1834,6 @@ abbr[data-def]:focus::after {
   pointer-events: none;
 }
 
-
 /* ---------- sections ---------- */
 
 .section {
@@ -1858,49 +1842,98 @@ abbr[data-def]:focus::after {
   border-top: 1px solid var(--border);
 }
 
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 0.8rem;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+/* ---------- signed-commit lock, under the meta row ---------- */
+
+.post-sig {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--muted);
 }
 
-.section-title::before {
-  content: '';
-  width: 3px;
-  height: 13px;
-  border-radius: 1px;
-  background: var(--accent);
-}
-
-/* ---------- signed-commit lock, at the end of the meta row ---------- */
-
-.meta-row .post-sig {
+.post-sig summary {
   display: inline-flex;
   align-items: center;
-  align-self: center;
-  color: var(--on-fg);
-  opacity: 0.8;
-  transition: opacity 0.15s;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.15s;
 }
 
-.meta-row .post-sig:hover {
-  opacity: 1;
+.post-sig summary::-webkit-details-marker {
+  display: none;
 }
 
-.post-sig svg {
+.post-sig summary::after {
+  content: "▸";
+  font-size: 11px;
+  transition: transform 0.15s;
+}
+
+.post-sig[open] summary::after {
+  transform: rotate(90deg);
+}
+
+.post-sig summary:hover {
+  color: var(--fg);
+}
+
+.post-sig summary svg {
   width: 14px;
   height: 14px;
-  fill: currentColor;
+  fill: var(--on-fg);
+  opacity: 0.85;
+}
+
+.post-sig-fpr {
+  white-space: nowrap;
+}
+
+.post-sig .lock-open {
+  display: none;
+}
+
+/* open lock unless verified */
+.post-sig:is([data-state="bad"], [data-state="muted"]) .lock-open {
+  display: inline;
+}
+
+.post-sig:is([data-state="bad"], [data-state="muted"]) .lock-closed {
+  display: none;
+}
+
+.post-sig[data-state="bad"] summary svg {
+  fill: var(--red);
+}
+
+/* github's answer */
+.post-sig-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 6px 0 0 22px;
+  font-size: 13.5px;
+}
+
+.post-sig-line a {
+  color: var(--muted);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.post-sig-line a:hover {
+  color: var(--fg);
+}
+
+.post-sig-status[data-state="ok"] {
+  color: var(--on-fg);
+}
+
+.post-sig-status[data-state="bad"] {
+  color: var(--red);
 }
 
 /* ---------- tags ---------- */
 
-/* tags are tinted pills with a #; dates are plain text with a calendar,
-   so the two never read as one list */
 .tag-list {
   display: flex;
   flex-wrap: wrap;
@@ -1910,7 +1943,6 @@ abbr[data-def]:focus::after {
   list-style: none;
 }
 
-/* plain text: a strong # and a softer name */
 .tag {
   display: inline-flex;
   align-items: baseline;
@@ -2007,7 +2039,6 @@ a.tag:hover {
   letter-spacing: -0.05em;
 }
 
-/* the zero is the empty page */
 .notfound-code span,
 .offline-code span {
   color: var(--accent-2);
@@ -2029,7 +2060,6 @@ a.tag:hover {
   margin-top: 1.4rem;
 }
 
-/* plain text links, like the site nav, just a size up */
 .notfound-actions a,
 .notfound-actions button {
   padding: 4px 0;
@@ -2093,7 +2123,7 @@ a.tag:hover {
 /* ---------- responsive ---------- */
 
 @media (max-width: 640px) {
-  /* contacts line up in even columns instead of a ragged 5 + 2 */
+  /* even columns on phones */
   .contacts {
     display: grid;
     grid-template-columns: repeat(4, max-content);

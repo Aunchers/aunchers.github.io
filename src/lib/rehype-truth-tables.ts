@@ -1,5 +1,4 @@
-// marks markdown tables whose body is only 0/1 (or T/F) as truth tables,
-// so the css can centre them, set them in mono, and set off the result column
+// tags tables that are all 0/1 (or T/F) as truth tables
 
 interface Node {
   type: string;
@@ -48,7 +47,7 @@ export default function rehypeTruthTables() {
       if (!isTruthTable(table)) continue;
       addClass(table, "truth-table");
 
-      // the true values in the last column are the answer, so tag them
+      // last column is the result
       for (const row of find(table, "tr")) {
         const cells = (row.children ?? []).filter(
           (c) => c.tagName === "td" || c.tagName === "th",
