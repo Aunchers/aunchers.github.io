@@ -1876,28 +1876,25 @@ abbr[data-def]:focus::after {
   background: var(--accent);
 }
 
-/* ---------- signed-commit link, in the post header ---------- */
+/* ---------- signed-commit lock, at the end of the meta row ---------- */
 
-.post-sig {
+.meta-row .post-sig {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  align-self: flex-start;
-  font-family: var(--mono);
-  font-size: 14px;
-  color: var(--muted);
+  align-self: center;
+  color: var(--on-fg);
+  opacity: 0.8;
+  transition: opacity 0.15s;
 }
 
-.post-sig:hover {
-  color: var(--fg);
-  text-decoration: none;
+.meta-row .post-sig:hover {
+  opacity: 1;
 }
 
 .post-sig svg {
   width: 14px;
   height: 14px;
-  fill: var(--on-fg);
-  opacity: 0.85;
+  fill: currentColor;
 }
 
 /* ---------- tags ---------- */

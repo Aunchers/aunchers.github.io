@@ -88,24 +88,24 @@ import { prettyFingerprint, signedCommit } from '@/lib/signatures';
             </a>
           )
         }
+        {
+          signedCommit && (
+            <a
+              class="post-sig"
+              href={`https://github.com/Aunchers/aunchers.github.io/commit/${signedCommit}`}
+              target="_blank"
+              rel="noopener"
+              title={`signed with my pgp key (${prettyFingerprint}). click to verify on github.`}
+              aria-label="signed with my pgp key, verify on github"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z" />
+              </svg>
+            </a>
+          )
+        }
       </div>
 
-      {
-        signedCommit && (
-          <a
-            class="post-sig"
-            href={`https://github.com/Aunchers/aunchers.github.io/commit/${signedCommit}`}
-            target="_blank"
-            rel="noopener"
-            title={`this site was built from a commit signed with my pgp key, ${prettyFingerprint}. github checks the signature.`}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z" />
-            </svg>
-            signed · verify on github ↗
-          </a>
-        )
-      }
     </header>
 
     {
