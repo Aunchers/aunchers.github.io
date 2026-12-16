@@ -14,6 +14,7 @@ interface Props {
     coverAlt?: string;
   };
   lastCommit?: { hash: string; date: string } | null;
+  sourcePath: string;
   series?: {
     slug: string;
     name: string;
@@ -27,13 +28,11 @@ interface Props {
   } | null;
 }
 
-const { frontmatter, lastCommit, series } = Astro.props;
+const { frontmatter, lastCommit, sourcePath, series } = Astro.props;
 
 const publishedISO = frontmatter.date.toISOString().slice(0, 10);
 // commit history for this post
-const historyUrl = frontmatter.slug
-  ? `https://github.com/Aunchers/aunchers.github.io/commits/main/src/content/posts/${frontmatter.slug}.mdx`
-  : null;
+const historyUrl = `${REPO_URL}/commits/main/${sourcePath}`;
 
 const updatedISO = lastCommit ? lastCommit.date : publishedISO;
 // most specific series page for this post
@@ -81,13 +80,9 @@ import { PGP_FINGERPRINT, REPO_URL, prettyFingerprint, signedCommit } from '@/li
             </span>
           )
         }
-        {
-          historyUrl && (
-            <a href={historyUrl} target="_blank" rel="noopener" title="edit history">
-              history ↗
-            </a>
-          )
-        }
+        <a href={historyUrl} target="_blank" rel="noopener" title="edit history">
+          history ↗
+        </a>
       </div>
 
       {
@@ -108,8 +103,8 @@ import { PGP_FINGERPRINT, REPO_URL, prettyFingerprint, signedCommit } from '@/li
             </summary>
             <p class="post-sig-line">
               <span class="post-sig-status" aria-live="polite"></span>
-              <a href={`${REPO_URL}/commit/${signedCommit}`} target="_blank" rel="noopener">
-                commit ↗
+              <a href={`${REPO_URL}/blob/${signedCommit}/${sourcePath}`} target="_blank" rel="noopener">
+                signed source ↗
               </a>
             </p>
           </details>

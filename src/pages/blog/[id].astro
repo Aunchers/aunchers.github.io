@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BlogPostLayout from '@/layouts/BlogPostLayout.astro';
 import MathStyles from '@/components/MathStyles.astro';
-import { postLastUpdated } from '@/lib/git-latest';
+import { gitLastUpdated } from '@/lib/git-latest';
 import { placeInSeries } from '@/lib/series';
 
 export async function getStaticPaths() {
@@ -17,7 +17,9 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
-const lastCommit = postLastUpdated(post.data.slug);
+// the real file, the slug doesn't always match the filename
+const sourcePath = post.filePath!.replace(/\\/g, '/');
+const lastCommit = gitLastUpdated(sourcePath);
 
 const allPosts = await getCollection('posts');
 const series = placeInSeries(allPosts, post);
@@ -26,6 +28,7 @@ const series = placeInSeries(allPosts, post);
 <BlogPostLayout
   frontmatter={post.data}
   lastCommit={lastCommit}
+  sourcePath={sourcePath}
   series={series}
 >
   <MathStyles />

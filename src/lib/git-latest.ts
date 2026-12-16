@@ -15,7 +15,3 @@ export function gitLastUpdated(relPath: string): { hash: string; date: string } 
     return null;
   }
 }
-
-export function postLastUpdated(slug: string) {
-  return gitLastUpdated(`src/content/posts/${slug}.mdx`);
-}
