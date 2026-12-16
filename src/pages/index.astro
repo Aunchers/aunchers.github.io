@@ -10,7 +10,6 @@ const webrings: { name: string; url: string; previous: string; next: string }[] 
 
 const projects = sortProjects(await getCollection('projects')).filter(isLive);
 
-const equine = await getEntry('projects', 'equine-browser');
 const zuki = await getEntry('projects', 'zukijourney');
 
 const latest = (await getCollection('posts'))
@@ -104,20 +103,6 @@ const contacts = [...links.slice(0, 2), ...handles, ...links.slice(2)];
       /> and I like making things with friends.
     </p>
     <ul class="bio-list">
-      {
-        equine && (
-          <li>
-            working on{" "}
-            <a class="org" href={projectHref(equine)}>
-              {equine.data.icon && (
-                <img src={equine.data.icon} alt="" width="22" height="22" />
-              )}
-              <span class="org-name">{equine.data.name}</span>
-            </a>
-            , a FOSS alternative to a certain four-legged browser.
-          </li>
-        )
-      }
       {
         zuki && (
           <li>
