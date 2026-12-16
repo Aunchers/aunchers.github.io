@@ -798,6 +798,17 @@ a.mention:hover {
   --brand: #181717;
 }
 
+/* github flips to a filled chip on hover */
+.contact[data-brand="github"]:is(:hover, :focus-visible) {
+  color: var(--bg);
+  background: var(--fg);
+  text-shadow: none;
+}
+
+.contact[data-brand="github"]:is(:hover, :focus-visible) svg {
+  color: var(--bg);
+}
+
 /* icon, name and blurb, pill on the right */
 .row-list {
   display: flex;
