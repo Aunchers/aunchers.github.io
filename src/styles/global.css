@@ -813,7 +813,6 @@ a.mention:hover {
   color: var(--gh-circle);
   background: radial-gradient(closest-side, var(--gh-cat) 90%, transparent 91%);
   border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--gh-cat);
 }
 
 /* icon, name and blurb, pill on the right */
