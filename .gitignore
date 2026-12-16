@@ -30,3 +30,9 @@ src/content/posts/drafts/
 shots/
 
 dev*.log
+
+# local tooling, not needed to build the site
+scripts/
+.vscode/
+.zed/
+.prettierrc.mjs

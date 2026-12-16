@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content, headings } = await render(post);
+const { Content } = await render(post);
 const lastCommit = postLastUpdated(post.data.slug);
 
 const allPosts = await getCollection('posts');
@@ -26,7 +26,6 @@ const series = placeInSeries(allPosts, post);
 <BlogPostLayout
   frontmatter={post.data}
   lastCommit={lastCommit}
-  headings={headings}
   series={series}
 >
   <MathStyles />

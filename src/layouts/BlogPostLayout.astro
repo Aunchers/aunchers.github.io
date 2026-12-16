@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Callout from '@/components/Callout.astro';
-import Toc from '@/components/Toc.astro';
 
 interface Props {
   frontmatter: {
@@ -15,7 +14,6 @@ interface Props {
     coverAlt?: string;
   };
   lastCommit?: { hash: string; date: string } | null;
-  headings?: { depth: number; slug: string; text: string }[];
   series?: {
     slug: string;
     name: string;
@@ -29,7 +27,7 @@ interface Props {
   } | null;
 }
 
-const { frontmatter, lastCommit, headings, series } = Astro.props;
+const { frontmatter, lastCommit, series } = Astro.props;
 
 const publishedISO = frontmatter.date.toISOString().slice(0, 10);
 // commit history for this post
@@ -50,6 +48,7 @@ const seriesLabel = series
   ? [series.name, series.chapter, series.topic].filter(Boolean).join(": ")
   : null;
 import Tags from '@/components/Tags.astro';
+import { prettyFingerprint, signedCommit } from '@/lib/signatures';
 ---
 
 <BaseLayout
@@ -90,6 +89,23 @@ import Tags from '@/components/Tags.astro';
           )
         }
       </div>
+
+      {
+        signedCommit && (
+          <a
+            class="post-sig"
+            href={`https://github.com/Aunchers/aunchers.github.io/commit/${signedCommit}`}
+            target="_blank"
+            rel="noopener"
+            title={`this site was built from a commit signed with my pgp key, ${prettyFingerprint}. github checks the signature.`}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z" />
+            </svg>
+            signed · verify on github ↗
+          </a>
+        )
+      }
     </header>
 
     {
@@ -121,11 +137,11 @@ import Tags from '@/components/Tags.astro';
       )
     }
 
-    {headings && <Toc headings={headings} />}
 
     <article class="post-content prose">
       <slot />
     </article>
+
   </div>
 
   <nav class="post-nav">
@@ -137,3 +153,4 @@ import Tags from '@/components/Tags.astro';
     }
   </nav>
 </BaseLayout>
+
