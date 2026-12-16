@@ -52,6 +52,17 @@ const current = section === 'post' ? 'blog' : section;
         } catch (e) {}
         // set before paint so it doesn't flash
         if (saved) document.documentElement.setAttribute("data-theme", saved);
+        // start the grass photos right away
+        if (saved === "grass") {
+          ["grass-top", "grass"].forEach(function (name) {
+            var link = document.createElement("link");
+            link.rel = "preload";
+            link.as = "image";
+            link.href = "/assets/backgrounds/" + name + ".webp";
+            link.setAttribute("fetchpriority", "high");
+            document.head.appendChild(link);
+          });
+        }
       })();
     </script>
     <link rel="icon" type="image/png" href="/assets/brand/avatar.png" />

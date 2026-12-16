@@ -175,7 +175,7 @@
 [data-theme="grass"] {
   color-scheme: dark;
 
-  --bg: #2d5527;
+  --bg: #1b2e1b;
   --surface: #1f3d1b;
   --hover: #2f5a29;
   --border: rgba(200, 240, 150, 0.22);
@@ -328,9 +328,11 @@ del, s {
 [data-theme="grass"] body::before {
   position: fixed;
   inset: 0;
+  /* the tiny inline copy shows instantly while the real photo loads */
   background:
     linear-gradient(rgba(10, 24, 8, 0.5), rgba(10, 24, 8, 0.56)),
     url('/assets/backgrounds/grass.webp') center / cover no-repeat,
+    url('data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAADwBACdASowACAAPt1epU4opSMiKrgN+RAbiWddgFXWhK/IYssDbsrIVs8wydRSHIAA/tl0zdyFFQVcXYPlPwkGrEK0jtRD/iU7MHHUM4TXrIripG0JbXfQLkhPahIx9It4Kuy14Ld+QIOPwz00D6ik4RM/Vkqo6AGwqkA3N2xXy/hzcZUdci5LL5a/xjc9A1Sa9zCGWMRFSmcRAAA=') center / cover no-repeat,
     var(--bg);
   transform: translateZ(0);
 }
@@ -344,7 +346,8 @@ del, s {
   height: min(43.75vw, 1050px);
   background:
     linear-gradient(180deg, rgba(10, 24, 8, 0.34), rgba(10, 24, 8, 0.5)),
-    url('/assets/backgrounds/grass-top.webp') top center / 100% auto no-repeat;
+    url('/assets/backgrounds/grass-top.webp') top center / 100% auto no-repeat,
+    url('data:image/webp;base64,UklGRtIAAABXRUJQVlA4IMYAAACwBgCdASowABUAPs1MoUynpCMiOrmYAPAZiWIAwB+wA1BNqHQ0IvOfhgWGaH4+jnLOeCwkn20XoPrPpKcoAAD+94C7WS5zf0MyfuQGIaxy2YQUD+++uRQjhx+U58VXlgfDW7gmWpbbzBENHDUDWu1sVjjsiycy2yc3840Muf1fTrnm+u4QCzpGgTTnpKXusXXu31/DQOfZJuaxM8HTzCbyvrknMvkLbzDnj/S3wT9U0eEX0ooIY/Has+mdokq9a0ozv1OYYAA=') top center / 100% auto no-repeat;
   -webkit-mask-image: linear-gradient(#000 70%, transparent);
   mask-image: linear-gradient(#000 70%, transparent);
 }
