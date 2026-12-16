@@ -1901,8 +1901,9 @@ abbr[data-def]:focus::after {
   display: none;
 }
 
-.post-sig[data-state="bad"] summary svg {
-  fill: var(--red);
+.post-sig:is([data-state="bad"], [data-state="muted"]) summary svg {
+  fill: var(--orange);
+  opacity: 1;
 }
 
 /* github's answer */
@@ -1929,7 +1930,7 @@ abbr[data-def]:focus::after {
 }
 
 .post-sig-status[data-state="bad"] {
-  color: var(--red);
+  color: var(--orange);
 }
 
 /* ---------- tags ---------- */
