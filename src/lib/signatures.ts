@@ -11,12 +11,12 @@ export const prettyFingerprint = PGP_FINGERPRINT.match(/.{4}/g)!
   .join(' ')
   .replace(/^((?:\S+ ){4}\S+) /, '$1  ');
 
-// the commit this build is from, if I signed it.
+// the last commit that changed this file, if I signed it.
 // ci doesn't have the key, but git still says which key signed it.
-export const signedCommit = (() => {
+export function signedCommit(path: string) {
   try {
     const [hash, status, keyId, fpr] = execSync(
-      'git log -1 --format=%H%x1f%G?%x1f%GK%x1f%GF HEAD',
+      `git log -1 --format=%H%x1f%G?%x1f%GK%x1f%GF -- "${path}"`,
       { encoding: 'utf8', windowsHide: true },
     )
       .trim()
@@ -29,4 +29,4 @@ export const signedCommit = (() => {
   } catch {
     return null;
   }
-})();
+}

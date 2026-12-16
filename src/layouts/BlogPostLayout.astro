@@ -33,6 +33,8 @@ const { frontmatter, lastCommit, sourcePath, series } = Astro.props;
 const publishedISO = frontmatter.date.toISOString().slice(0, 10);
 // commit history for this post
 const historyUrl = `${REPO_URL}/commits/main/${sourcePath}`;
+// the commit that last changed this post, if I signed it
+const signature = signedCommit(sourcePath);
 
 const updatedISO = lastCommit ? lastCommit.date : publishedISO;
 // most specific series page for this post
@@ -85,31 +87,42 @@ import { PGP_FINGERPRINT, REPO_URL, prettyFingerprint, signedCommit } from '@/li
         </a>
       </div>
 
-      {
-        signedCommit && (
-          <details class="post-sig" data-commit={signedCommit} data-fpr={PGP_FINGERPRINT}>
-            <summary>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  class="lock-closed"
-                  d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z"
-                />
-                <path
-                  class="lock-open"
-                  d="M3 11a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zm10-1V7a5 5 0 0 1 10 0v2h-2V7a3 3 0 0 0-6 0v3z"
-                />
-              </svg>
-              <span class="post-sig-fpr">{prettyFingerprint}</span>
-            </summary>
-            <p class="post-sig-line">
-              <span class="post-sig-status" aria-live="polite"></span>
-              <a href={`${REPO_URL}/blob/${signedCommit}/${sourcePath}`} target="_blank" rel="noopener">
-                signed source ↗
-              </a>
-            </p>
-          </details>
-        )
-      }
+      <details
+        class="post-sig"
+        data-commit={signature ?? undefined}
+        data-fpr={PGP_FINGERPRINT}
+        data-state={signature ? undefined : 'bad'}
+      >
+        <summary>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              class="lock-closed"
+              d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z"
+            />
+            <path
+              class="lock-open"
+              d="M3 11a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zm10-1V7a5 5 0 0 1 10 0v2h-2V7a3 3 0 0 0-6 0v3z"
+            />
+          </svg>
+          <span class="post-sig-fpr">{prettyFingerprint}</span>
+        </summary>
+        <p class="post-sig-line">
+          {
+            signature ? (
+              <>
+                <span class="post-sig-status" aria-live="polite" />
+                <a href={`${REPO_URL}/blob/${signature}/${sourcePath}`} target="_blank" rel="noopener">
+                  signed source ↗
+                </a>
+              </>
+            ) : (
+              <span class="post-sig-status" data-state="bad">
+                ✗ this version isn't signed yet
+              </span>
+            )
+          }
+        </p>
+      </details>
     </header>
 
     {
@@ -159,7 +172,7 @@ import { PGP_FINGERPRINT, REPO_URL, prettyFingerprint, signedCommit } from '@/li
 </BaseLayout>
 
 <script>
-  // ask github if the commit is verified, and signed by my key
+  // ask github if the post's last commit is verified, and signed by my key
   const API = 'https://api.github.com/repos/Aunchers/aunchers.github.io/commits/';
 
   // the key id is in the signature bytes
@@ -215,7 +228,7 @@ import { PGP_FINGERPRINT, REPO_URL, prettyFingerprint, signedCommit } from '@/li
     }
   }
 
-  for (const box of document.querySelectorAll<HTMLDetailsElement>('details.post-sig')) {
+  for (const box of document.querySelectorAll<HTMLDetailsElement>('details.post-sig[data-commit]')) {
     box.addEventListener('toggle', () => {
       if (box.open && !box.dataset.checked) {
         box.dataset.checked = '1';
