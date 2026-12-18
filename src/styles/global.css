@@ -798,23 +798,6 @@ a.mention:hover {
   --brand: #181717;
 }
 
-/* github's icon inverts on hover */
-.contact[data-brand="github"] {
-  --gh-circle: #000000;
-  --gh-cat: #ffffff;
-}
-
-[data-theme="latte"] .contact[data-brand="github"] {
-  --gh-circle: #ffffff;
-  --gh-cat: #181717;
-}
-
-.contact[data-brand="github"]:is(:hover, :focus-visible) svg {
-  color: var(--gh-circle);
-  background: radial-gradient(closest-side, var(--gh-cat) 90%, transparent 91%);
-  border-radius: 50%;
-}
-
 /* icon, name and blurb, pill on the right */
 .row-list {
   display: flex;
